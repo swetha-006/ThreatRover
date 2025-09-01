@@ -1,0 +1,277 @@
+{% extends 'dashboard.html' %}
+
+{% block sidebar_links %}
+<a href="{% url 'manage_users' %}">👥 Manage Users</a>
+<a href="{% url 'audit_logs' %}">📜 Audit Logs</a>
+<a href="{% url 'system_settings' %}">⚙️ System Settings</a>
+{% endblock %}
+
+{% block dashboard_content %}
+<style>
+  @keyframes fadeInUp {
+    0% { opacity: 0; transform: translateY(20px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse {
+    0% { opacity: 0.8; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.05); }
+    100% { opacity: 0.8; transform: scale(1); }
+  }
+
+  .dashboard-header {
+    text-align: center;
+    margin-bottom: 2rem;
+    position: relative;
+    animation: fadeInUp 0.6s ease forwards;
+  }
+
+  .dashboard-header h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #5c6bc0;
+    margin-bottom: 0.5rem;
+  }
+
+  .dashboard-header p {
+    font-size: 1rem;
+    color: #7c847c;
+  }
+
+  .admin-badge {
+    position: absolute;
+    top: -10px;
+    right: 20px;
+    background: #5c6bc0;
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 30px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    box-shadow: 0 2px 8px rgba(92, 107, 192, 0.2);
+    animation: fadeInUp 0.8s ease forwards;
+  }
+
+  .dashboard-metrics {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .metric-card {
+    background: linear-gradient(to right, #b39ddb, #5c6bc0);
+    color: #fff;
+    padding: 1rem 2rem;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(92, 107, 192, 0.2);
+    text-align: center;
+    min-width: 180px;
+    animation: fadeInUp 0.5s ease forwards;
+  }
+
+  .metric-card h6 {
+    font-size: 0.95rem;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+  }
+
+  .metric-card p {
+    font-size: 1.4rem;
+    font-weight: bold;
+    margin: 0;
+    animation: pulse 2s infinite;
+  }
+
+  .dashboard-grid {
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .dashboard-card {
+    background: linear-gradient(135deg, #ede7f6, #f3f0fa);
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    padding: 2rem;
+    width: 300px;
+    text-align: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    animation: fadeInUp 0.6s ease forwards;
+  }
+
+  .dashboard-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 4px 16px rgba(179, 157, 219, 0.2);
+  }
+
+  .dashboard-card h5 {
+    margin-bottom: 1rem;
+    color: #2a0f75;
+    font-weight: 600;
+  }
+
+  .dashboard-card p {
+    color: #7c847c;
+    font-size: 0.95rem;
+    margin-bottom: 1rem;
+  }
+
+  .dashboard-card .btn {
+    display: inline-block;
+    padding: 0.5rem 1.5rem;
+    background: linear-gradient(to right, #5c6bc0, #b39ddb);
+    color: #fff;
+    border-radius: 30px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+
+  .dashboard-card .btn:hover {
+    background: linear-gradient(to right, #b39ddb, #5c6bc0);
+    color: #2a0f75;
+    box-shadow: 0 0 12px rgba(179, 157, 219, 0.3);
+    transform: scale(1.03);
+  }
+
+  .system-health {
+    max-width: 800px;
+    margin: 2rem auto;
+    background-color: #fff;
+    padding: 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(92, 107, 192, 0.1);
+    text-align: center;
+    animation: fadeInUp 0.7s ease forwards;
+  }
+
+  .system-health h4 {
+    color: #5c6bc0;
+    margin-bottom: 1rem;
+  }
+
+  .health-indicator {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .health-indicator div {
+    background: #ede7f6;
+    padding: 1rem;
+    border-radius: 12px;
+    width: 180px;
+    box-shadow: 0 2px 6px rgba(92, 107, 192, 0.1);
+    transition: transform 0.3s ease;
+  }
+
+  .health-indicator div:hover {
+    transform: scale(1.05);
+  }
+
+  .health-indicator h6 {
+    font-size: 0.95rem;
+    color: #5c6bc0;
+    margin-bottom: 0.5rem;
+  }
+
+  .health-indicator p {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #2a0f75;
+    margin: 0;
+  }
+
+  .recent-activity {
+    max-width: 800px;
+    margin: 2rem auto;
+    background-color: #f3f0fa;
+    padding: 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(92, 107, 192, 0.1);
+    animation: fadeInUp 0.8s ease forwards;
+  }
+
+  .recent-activity h4 {
+    color: #5c6bc0;
+    margin-bottom: 1rem;
+    text-align: center;
+  }
+
+  .recent-activity ul {
+    list-style: none;
+    padding-left: 0;
+    font-size: 0.95rem;
+    color: #333;
+  }
+
+  .recent-activity li {
+    margin-bottom: 0.5rem;
+    padding: 0.5rem;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 1px 4px rgba(92, 107, 192, 0.05);
+    transition: background 0.3s ease;
+  }
+
+  .recent-activity li:hover {
+    background: #e8eaf6;
+  }
+</style>
+
+<div class="dashboard-header">
+  <h2>Welcome, Admin!</h2>
+  <p>Manage users, monitor activity, and configure system settings.</p>
+  <div class="admin-badge">Role: Admin</div>
+</div>
+
+<div class="dashboard-metrics">
+  <div class="metric-card">
+    <h6>👥 Total Users</h6>
+    <p>{{ total_users }}</p>
+  </div>
+  <div class="metric-card">
+    <h6>📜 Audit Entries</h6>
+    <p>{{ audit_entries }}</p>
+  </div>
+  <!-- <div class="metric-card">
+    <h6>⚙️ Config Changes</h6>
+    <p>{{ config_changes }}</p>
+  </div> -->
+</div>
+
+
+
+<div class="system-health">
+  <h4>🩺 System Health</h4>
+  <div class="health-indicator">
+    <div>
+      <h6>Uptime</h6>
+      <p>{{ system_uptime }}</p>
+    </div>
+    <div>
+      <h6>Error Rate</h6>
+      <p>{{ error_rate }}%</p>
+    </div>
+    <div>
+      <h6>Last Config Sync</h6>
+      <p>{{ last_config_sync|date:"M d, Y H:i" }}</p>
+    </div>
+  </div>
+</div>
+
+<div class="recent-activity">
+  <h4>🕵️ Recent User Activity</h4>
+  <ul>
+    {% for log in recent_audit_logs %}
+      <li>{{ log.timestamp|date:"M d, Y H:i" }} — {{ log.user.username }} — {{ log.action }}</li>
+    {% empty %}
+      <li>No recent activity found.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

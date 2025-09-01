@@ -1,0 +1,109 @@
+{% extends 'dashboard.html' %}
+
+{% block sidebar_links %}
+<a href="{% url 'upload_log' %}">📁 Upload Logs</a>
+<a href="{% url 'anomaly_checker' %}">🔍 Anomaly Detection</a>
+<a href="{% url 'generate_report' %}">📝 Generate Report</a>
+{% endblock %}
+{% load log_filters %}
+
+{% block dashboard_content %}
+<style>
+  .btn-download {
+    display: inline-block;
+    margin: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    background: linear-gradient(to right, #5c6bc0, #b39ddb);
+    color: #fff;
+    border-radius: 30px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 6px rgba(92,107,192,0.2);
+  }
+
+  .btn-download:hover {
+    background: linear-gradient(to right, #b39ddb, #5c6bc0);
+    color: #2a0f75;
+    box-shadow: 0 0 12px rgba(179,157,219,0.3);
+  }
+
+  .btn-download:focus {
+    outline: 2px solid #5c6bc0;
+    outline-offset: 4px;
+  }
+
+  .btn-group {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+</style>
+
+<div class="container">
+  <h2 style="text-align:center; color:#5c6bc0;">🚨 Anomaly Detection Results</h2>
+  <p style="text-align:center;">File: <strong>{{ filename }}</strong></p>
+
+  <!-- 🔍 Severity Filter -->
+  <form method="get" style="text-align:center; margin-bottom:1rem;">
+    <label for="severity">Filter by Severity:</label>
+    <select name="severity" onchange="this.form.submit()" style="padding:0.4rem; border-radius:8px;">
+      <option value="">All</option>
+      <option value="High" {% if request.GET.severity == "High" %}selected{% endif %}>High</option>
+      <option value="Medium" {% if request.GET.severity == "Medium" %}selected{% endif %}>Medium</option>
+    </select>
+  </form>
+
+  <!-- 📊 Summary Stats -->
+  <div style="text-align:center; margin-bottom:1rem;">
+    <span style="color:#e53935; font-weight:600;">High: {{ anomalies|count_severity:"High" }}</span> |
+    <span style="color:#fbc02d; font-weight:600;">Medium: {{ anomalies|count_severity:"Medium" }}</span> |
+    <span style="color:#5c6bc0; font-weight:600;">Total: {{ anomaly_count }}</span>
+  </div>
+
+  <!-- 📤 Export & Download Buttons -->
+  <div class="btn-group">
+    {% if log_id %}
+      <a href="{% url 'export_anomalies_csv' log_id %}" class="btn-download" title="Download anomalies as CSV">
+        📤 Export CSV
+      </a>
+      <a href="{% url 'export_anomalies_json' log_id %}" class="btn-download" title="Download anomalies as JSON">
+        🧾 Export JSON
+      </a>
+    {% endif %}
+    {% if report_path %}
+      <a href="{% url 'export_anomalies_pdf' log_id %}" download class="btn-download" title="Download PDF report">
+        📄 Download PDF Report
+      </a>
+    {% endif %}
+  </div>
+
+  <!-- 🧠 Anomaly Cards -->
+  {% if anomalies %}
+    <div style="display:flex; flex-direction:column; gap:1rem;">
+      {% for anomaly in anomalies %}
+        <div style="
+          background-color: #f3f0fa;
+          border-left: 6px solid {% if anomaly.severity == 'High' %}#e53935{% else %}#fbc02d{% endif %};
+          padding: 1rem;
+          border-radius: 12px;
+          box-shadow: 0 2px 6px rgba(92,107,192,0.1);
+        ">
+          <div style="font-size:0.95rem;">
+            <strong>Line {{ anomaly.line_num }}</strong>  
+            <span style="float:right; font-weight:600; color:{% if anomaly.severity == 'High' %}#e53935{% else %}#fbc02d{% endif %};">
+              {{ anomaly.severity }}
+            </span>
+          </div>
+          <pre style="margin-top:0.5rem; font-size:0.85rem; white-space:pre-wrap;">{{ anomaly.line }}</pre>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p style="text-align:center; color:#999;">No anomalies detected in this file.</p>
+  {% endif %}
+</div>
+{% endblock %}

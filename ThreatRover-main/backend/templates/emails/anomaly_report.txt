@@ -1,0 +1,13 @@
+Hi {{ username }},
+
+Your log file "{{ filename }}" has been successfully analyzed.
+
+📊 Summary:
+- Total anomalies: {{ anomaly_count }}
+- High severity: {{ high_count }}
+- Medium severity: {{ medium_count }}
+
+You can view the full report by logging into the platform.
+
+Thanks,
+Threat Rover Team

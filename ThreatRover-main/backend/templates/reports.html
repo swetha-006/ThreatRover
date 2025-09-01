@@ -1,0 +1,91 @@
+{% extends 'dashboard.html' %}
+
+{% block sidebar_links %}
+<a href="{% url 'viewer_summary' %}">📊 Summary</a>
+<a href="{% url 'timeline_viewer' %}">📜 Timeline</a>
+<a href="{% url 'readonly_reports' %}">📄 Reports</a>
+{% endblock %}
+
+{% block dashboard_content %}
+
+<style>
+  .reports-header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  .reports-header h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #5c6bc0;
+  }
+
+  .report-list {
+    list-style: none;
+    padding: 0;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .report-list li {
+    background: #f3f0fa;
+    margin-bottom: 12px;
+    padding: 16px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(92, 107, 192, 0.1);
+    font-size: 0.95rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .report-list li strong {
+    color: #5c6bc0;
+    font-weight: 600;
+  }
+
+  .report-list a {
+    background: linear-gradient(to right, #5c6bc0, #b39ddb);
+    color: #fff;
+    padding: 6px 14px;
+    border-radius: 30px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+
+  .report-list a:hover {
+    background: linear-gradient(to right, #b39ddb, #5c6bc0);
+    color: #2a0f75;
+    box-shadow: 0 0 10px rgba(179, 157, 219, 0.3);
+  }
+
+  .no-reports {
+    text-align: center;
+    font-size: 1rem;
+    color: #999;
+    margin-top: 2rem;
+  }
+</style>
+
+<div class="reports-header">
+  <h2>📄 Forensic Reports</h2>
+  <p>Download available anomaly reports from recent log uploads.</p>
+</div>
+
+{% if logs %}
+  <ul class="report-list">
+    {% for log in logs %}
+      {% if log.report_path %}
+        <li>
+          <strong>{{ log.filename }}</strong>
+          <a href="/{{ log.report_path }}" download>Download PDF</a>
+        </li>
+      {% endif %}
+    {% endfor %}
+  </ul>
+{% else %}
+  <div class="no-reports">No reports available yet.</div>
+{% endif %}
+
+{% endblock %}

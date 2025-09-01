@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  {% load static %}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Threat Rover</title>
+
+  <!-- Bootstrap CDN -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+
+  <!-- Google Fonts for better typography -->
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+  <!-- Embedded Custom Styles -->
+  <style>
+    body {
+      background: linear-gradient(135deg, #f3f0fa 0%, #e3e0f7 100%);
+      font-family: 'Montserrat', 'Segoe UI', sans-serif;
+      color: #333333;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Navbar Styling */
+    .navbar {
+      background: linear-gradient(to right, #5c6bc0, #b39ddb);
+      box-shadow: 0 2px 12px rgba(92, 107, 192, 0.2);
+      padding: 4px 8px;
+      min-height: 48px;
+    }
+
+    .navbar-brand {
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: #ffffff !important;
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .navbar-brand i {
+      font-size: 1.5rem;
+    }
+
+    .navbar-nav .nav-link {
+      color: #ffffff !important;
+      font-weight: 500;
+      margin-right: 12px;
+      padding: 8px 18px;
+      border-radius: 30px;
+      position: relative;
+      transition: all 0.3s ease;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .navbar-nav .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 2px;
+      background-color: #ffffff;
+      transition: width 0.3s ease;
+    }
+
+    .navbar-nav .nav-link:hover::after {
+      width: 60%;
+    }
+
+    .navbar-nav .nav-link:hover {
+      background-color: rgba(255, 255, 255, 0.13);
+      box-shadow: 0 0 10px rgba(179, 157, 219, 0.3);
+    }
+
+    /* Page Content Animation */
+    main {
+      animation: fadeIn 0.8s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Footer Styling */
+    footer {
+      background-color: #f5f5f5;
+      border-top: 2px solid #b39ddb;
+      color: #333333;
+      font-size: 0.95rem;
+      text-align: center;
+      padding: 20px 0;
+      margin-top: 60px;
+      box-shadow: 0 -2px 12px rgba(92, 107, 192, 0.07);
+    }
+
+    footer p {
+      color: #5c6bc0;
+      margin-bottom: 0.3rem;
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    footer .badges span {
+      display: inline-block;
+      background-color: #e0e0f8;
+      color: #5c6bc0;
+      border-radius: 12px;
+      padding: 4px 12px;
+      margin: 0 4px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      box-shadow: 0 1px 4px rgba(92, 107, 192, 0.08);
+    }
+    /* Responsive tweaks */
+    @media (max-width: 576px) {
+      .navbar-brand {
+        font-size: 1.3rem;
+      }
+    }
+  </style>
+
+  <!-- Optional JS -->
+  <!-- <script src="{% static 'js/main.js' %}" defer></script> -->
+</head>
+<body>
+
+  <!-- 🔐 Navbar -->
+  {% if user.is_authenticated %}
+    <nav class="navbar navbar-expand-lg sticky-top">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="/"><i class="fa-solid fa-shield-halved"></i> Threat Rover</a>
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+          <ul class="navbar-nav">
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'logout' %}"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+  {% else %}
+    <nav class="navbar navbar-expand-lg sticky-top">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="/"><i class="fa-solid fa-shield-halved"></i> Threat Rover</a>
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+          <ul class="navbar-nav">
+            <li class="nav-item"><a class="nav-link" href="{% url 'login' %}"><i class="fa-solid fa-right-to-bracket"></i> Login</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'register' %}"><i class="fa-solid fa-user-plus"></i> Register</a></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+  {% endif %}
+  
+
+  <!-- 🧠 Page Content -->
+  <main class="container py-4">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- ⚙️ Footer -->
+  <footer>
+    <p>Threat Rover © 2025</p>
+    <div class="badges">
+      <span><i class="fa-solid fa-cubes"></i> Modular</span>
+      <span><i class="fa-solid fa-lock"></i> Secure</span>
+      <span><i class="fa-solid fa-chart-line"></i> Scalable</span>
+      <span><i class="fa-solid fa-palette"></i> Aesthetic</span>
+    </div>
+  </footer>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

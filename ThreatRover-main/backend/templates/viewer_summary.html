@@ -1,0 +1,39 @@
+{% extends 'dashboard.html' %}
+
+{% block dashboard_content %}
+  <div class="container">
+    <h2>📊 Viewer Summary</h2>
+    <p>Recent log files with detected anomalies:</p>
+
+    {% if logs %}
+      <table style="width:100%; border-collapse: collapse; margin-top: 1rem;">
+        <thead>
+          <tr style="background-color: #f3f0fa;">
+            <th style="padding: 0.5rem; border-bottom: 1px solid #ccc;">Filename</th>
+            <th style="padding: 0.5rem; border-bottom: 1px solid #ccc;">Uploaded At</th>
+            <th style="padding: 0.5rem; border-bottom: 1px solid #ccc;">Anomalies</th>
+            <th style="padding: 0.5rem; border-bottom: 1px solid #ccc;">Report</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in logs %}
+            <tr>
+              <td style="padding: 0.5rem;">{{ log.file.name|cut:"logs/" }}</td>
+              <td style="padding: 0.5rem;">{{ log.uploaded_at|date:"M d, Y H:i" }}</td>
+              <td style="padding: 0.5rem;">{{ log.anomaly_count }}</td>
+              <td style="padding: 0.5rem;">
+                {% if log.report_file %}
+                  <a href="/media/{{ log.report_file.name }}" download>📄 Download</a>
+                {% else %}
+                  <span style="color: #999;">Not generated</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>No logs with anomalies available.</p>
+    {% endif %}
+  </div>
+{% endblock %}

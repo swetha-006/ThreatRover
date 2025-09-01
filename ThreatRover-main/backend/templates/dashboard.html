@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+  .dashboard-container {
+    display: flex;
+    gap: 30px;
+    margin-top: 30px;
+  }
+
+  .sidebar {
+    width: 240px;
+    background-color: #5c6bc0;
+    border-radius: 12px;
+    padding: 20px;
+    color: #ffffff;
+    box-shadow: 0 4px 16px rgba(92, 107, 192, 0.2);
+  }
+
+  .sidebar h4 {
+    font-size: 1.2rem;
+    margin-bottom: 20px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  .sidebar a {
+    display: block;
+    color: #ffffff;
+    text-decoration: none;
+    margin-bottom: 12px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    transition: background-color 0.3s ease;
+  }
+
+  .sidebar a:hover {
+    background-color: #b39ddb;
+    color: #2a0f75;
+  }
+
+  .main-content {
+    flex: 1;
+    background-color: #ffffff;
+    border-radius: 12px;
+    padding: 30px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+  }
+
+  .main-content h2 {
+    font-size: 1.8rem;
+    color: #5c6bc0;
+    margin-bottom: 20px;
+    font-weight: 600;
+  }
+
+  .dashboard-card {
+    background-color: #f3f0fa;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(179, 157, 219, 0.1);
+    transition: transform 0.3s ease;
+  }
+
+  .dashboard-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 4px 16px rgba(179, 157, 219, 0.2);
+  }
+
+  .dashboard-card h5 {
+    color: #2a0f75;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+
+  .dashboard-card p {
+    color: #7c847c;
+    font-size: 0.95rem;
+  }
+
+  .dashboard-card a {
+    text-decoration: none;
+    color: #5c6bc0;
+    font-weight: 500;
+  }
+</style>
+
+<div class="dashboard-container">
+  <!-- Sidebar Navigation -->
+  <div class="sidebar">
+    <h4>{{user.username}} ({{user.role}})</h4>
+    {% block sidebar_links %}
+    <!-- Role-specific links go here -->
+    {% endblock %}
+  </div>
+
+  <!-- Main Content Area -->
+  <div class="main-content">
+    <!-- <h2>Dashboard</h2> -->
+    {% block dashboard_content %}
+    <!-- Role-specific widgets go here -->
+    {% endblock %}
+  </div>
+</div>
+
+{% endblock %}

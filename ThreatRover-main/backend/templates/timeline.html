@@ -1,0 +1,99 @@
+{% extends 'dashboard.html' %}
+
+{% block sidebar_links %}
+<a href="{% url 'upload_log' %}">📁 Upload Logs</a>
+<a href="{% url 'anomaly_checker' %}">🔍 Anomaly Detection</a>
+<a href="{% url 'generate_report' %}">📝 Generate Report</a>
+<a href="{% url 'timeline' %}">📜 Forensic Timeline</a>
+{% endblock %}
+
+{% block dashboard_content %}
+
+<style>
+  .timeline-header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  .timeline-header h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #5c6bc0;
+  }
+
+  .timeline-list {
+    list-style: none;
+    padding: 0;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .timeline-list li {
+    background: #f3f0fa;
+    margin-bottom: 12px;
+    padding: 16px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(92, 107, 192, 0.1);
+    font-size: 0.95rem;
+    border-left: 6px solid #b39ddb;
+  }
+
+  .timeline-list li strong {
+    color: #5c6bc0;
+    font-weight: 600;
+  }
+
+  .timeline-list li span {
+    display: block;
+    margin-top: 6px;
+    color: #7c847c;
+  }
+
+  .timeline-empty {
+    text-align: center;
+    font-size: 1rem;
+    color: #999;
+    margin-top: 2rem;
+  }
+
+  .upload-link {
+    display: block;
+    margin: 2rem auto 0;
+    padding: 0.6rem 1.4rem;
+    background: linear-gradient(to right, #5c6bc0, #b39ddb);
+    color: #fff;
+    border-radius: 30px;
+    text-decoration: none;
+    font-weight: 500;
+    text-align: center;
+    width: fit-content;
+    transition: all 0.3s ease;
+  }
+
+  .upload-link:hover {
+    background: linear-gradient(to right, #b39ddb, #5c6bc0);
+    color: #2a0f75;
+    box-shadow: 0 0 10px rgba(179, 157, 219, 0.3);
+  }
+</style>
+
+<div class="timeline-header">
+  <h2>📜 Forensic Timeline</h2>
+  <p>Track your uploaded logs and their parsing status.</p>
+</div>
+
+<ul class="timeline-list">
+  {% for log in logs %}
+    <li>
+      <strong>{{ log.filename }}</strong>
+      <span>Uploaded: {{ log.uploaded_at|date:"Y-m-d H:i" }}</span>
+      <span>Parsed: {{ log.parsed|yesno:"✅ Parsed,❌ Not Parsed" }}</span>
+    </li>
+  {% empty %}
+    <li class="timeline-empty">No logs uploaded yet.</li>
+  {% endfor %}
+</ul>
+
+<a href="{% url 'upload_log' %}" class="upload-link">📁 Upload Another Log</a>
+
+{% endblock %}

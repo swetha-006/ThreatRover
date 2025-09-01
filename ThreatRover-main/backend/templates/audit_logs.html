@@ -1,0 +1,131 @@
+{% extends 'dashboard.html' %}
+
+{% block sidebar_links %}
+<a href="{% url 'manage_users' %}">👥 Manage Users</a>
+<a href="{% url 'audit_logs' %}">📜 Audit Logs</a>
+<a href="{% url 'system_settings' %}">⚙️ System Settings</a>
+{% endblock %}
+
+{% block dashboard_content %}
+
+<style>
+  .audit-header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  .audit-header h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #5c6bc0;
+    margin-bottom: 0.5rem;
+  }
+
+  .audit-header p {
+    font-size: 1rem;
+    color: #7c847c;
+  }
+
+  .search-bar {
+    max-width: 400px;
+    margin: 0 auto 2rem;
+  }
+
+  .search-bar input {
+    width: 100%;
+    padding: 0.6rem 1rem;
+    border-radius: 30px;
+    border: 1px solid #d1c4e9;
+    background-color: #f3f0fa;
+    font-size: 0.95rem;
+    transition: border-color 0.3s ease;
+  }
+
+  .search-bar input:focus {
+    border-color: #5c6bc0;
+    outline: none;
+    box-shadow: 0 0 0 0.2rem rgba(92, 107, 192, 0.2);
+  }
+
+  .audit-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+  }
+
+  .audit-table th {
+    background-color: #ede7f6;
+    color: #5c6bc0;
+    font-weight: 600;
+    padding: 0.75rem;
+    text-align: left;
+    border-bottom: 2px solid #d1c4e9;
+  }
+
+  .audit-table td {
+    padding: 0.75rem;
+    border-bottom: 1px solid #eee;
+    font-size: 0.95rem;
+    color: #333;
+  }
+
+  .audit-table tr:hover {
+    background-color: #f3f0fa;
+  }
+
+  .timestamp {
+    font-size: 0.85rem;
+    color: #7c847c;
+  }
+
+  .action {
+    font-weight: 500;
+    color: #2a0f75;
+  }
+</style>
+
+<div class="audit-header">
+  <h2>📜 Audit Logs</h2>
+  <p>Track user activity and system events across the platform.</p>
+</div>
+
+<div class="search-bar">
+  <input type="text" id="searchInput" placeholder="Search by user or action...">
+</div>
+
+<table class="audit-table" id="auditTable">
+  <thead>
+    <tr>
+      <th>User</th>
+      <th>Action</th>
+      <th>Timestamp</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for log in logs %}
+    <tr>
+      <td>{{ log.user.username }}</td>
+      <td><span class="action">{{ log.action }}</span></td>
+      <td><span class="timestamp">{{ log.timestamp|date:"Y-m-d H:i" }}</span></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<script>
+  document.getElementById('searchInput').addEventListener('input', function() {
+    const query = this.value.toLowerCase();
+    const rows = document.querySelectorAll('#auditTable tbody tr');
+    rows.forEach(row => {
+      const user = row.children[0].textContent.toLowerCase();
+      const action = row.children[1].textContent.toLowerCase();
+      if (user.includes(query) || action.includes(query)) {
+        row.style.display = '';
+      } else {
+        row.style.display = 'none';
+      }
+    });
+  });
+</script>
+
+{% endblock %}

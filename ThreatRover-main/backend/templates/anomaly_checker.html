@@ -1,0 +1,217 @@
+{% extends 'dashboard.html' %}
+
+{% block sidebar_links %}
+<a href="{% url 'upload_log' %}">📁 Upload Logs</a>
+<a href="{% url 'anomaly_checker' %}">🔍 Anomaly Detection</a>
+<a href="{% url 'generate_report' %}">📝 Generate Report</a>
+{% endblock %}
+
+{% block dashboard_content %}
+<style>
+  .checker-header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  .checker-header h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #5c6bc0;
+  }
+
+  .checker-form {
+    max-width: 500px;
+    margin: 0 auto;
+    background-color: #ffffff;
+    padding: 2rem;
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(92, 107, 192, 0.1);
+    text-align: center;
+  }
+
+  .checker-form label {
+    font-weight: 500;
+    color: #5c6bc0;
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+
+  .checker-form input[type="text"] {
+    width: 100%;
+    padding: 0.6rem;
+    border-radius: 12px;
+    border: 1px solid #d1c4e9;
+    background-color: #f3f0fa;
+    margin-bottom: 1.2rem;
+    font-size: 0.95rem;
+  }
+
+  .checker-form button {
+    background: linear-gradient(to right, #5c6bc0, #b39ddb);
+    color: #fff;
+    border: none;
+    padding: 0.6rem 1.4rem;
+    border-radius: 30px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .checker-form button:hover {
+    background: linear-gradient(to right, #b39ddb, #5c6bc0);
+    color: #2a0f75;
+    box-shadow: 0 0 10px rgba(179, 157, 219, 0.3);
+  }
+
+  /* ✨ Modal Styles */
+  .modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(92, 107, 192, 0.2);
+    backdrop-filter: blur(4px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+    animation: modalFadeIn 0.4s ease forwards;
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    padding: 2rem;
+    border-radius: 16px;
+    box-shadow: 0 6px 20px rgba(92, 107, 192, 0.3);
+    max-width: 500px;
+    width: 90%;
+    text-align: center;
+    animation: modalFadeIn 0.4s ease forwards;
+  }
+
+  .modal-content h3 {
+    font-size: 1.5rem;
+    color: #5c6bc0;
+    margin-bottom: 1rem;
+  }
+
+  .modal-content p {
+    font-size: 1rem;
+    margin: 0.5rem 0;
+  }
+
+  .modal-content .result-anomaly {
+    color: #e53935;
+    font-weight: bold;
+  }
+
+  .modal-content .result-normal {
+    color: #388e3c;
+    font-weight: bold;
+  }
+
+  .modal-content .result-severity {
+    font-size: 1.1rem;
+    color: #5c6bc0;
+    font-weight: 600;
+  }
+
+  .modal-close {
+    margin-top: 1.5rem;
+    background: #5c6bc0;
+    color: #fff;
+    border: none;
+    padding: 0.5rem 1.2rem;
+    border-radius: 30px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .modal-close:hover {
+    background: #3949ab;
+  }
+
+  @keyframes modalFadeIn {
+    0% {
+      opacity: 0;
+      transform: scale(0.9) translateY(20px);
+      filter: blur(2px);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      filter: blur(0);
+    }
+  }
+</style>
+
+<div class="checker-header">
+  <h2>🔍 Run Anomaly Detection</h2>
+  <p>Enter comma-separated features to check for anomalies.</p>
+</div>
+
+<div class="checker-form">
+  <form method="post">
+    {% csrf_token %}
+    <label for="features">Enter features (comma-separated):</label>
+    <input type="text" name="features" id="features" placeholder="Bytes_Sent,Bytes_Received,Duration,Protocol,Source_Port,Destination_Port,Country_Code" required>
+    <button type="submit">Check</button>
+  </form>
+
+  <div style="margin-top: 1.5rem; text-align: left; font-size: 0.9rem; color: #5c6bc0;">
+    <strong>🧠 Feature Guide:</strong>
+    <ul style="padding-left: 1rem; margin-top: 0.5rem;">
+      <li><strong>Bytes_Sent</strong>: Total bytes sent (e.g. 10485760)</li>
+      <li><strong>Bytes_Received</strong>: Total bytes received (e.g. 512)</li>
+      <li><strong>Duration</strong>: Session duration in seconds (e.g. 3)</li>
+      <li><strong>Protocol</strong>: 1 for TCP, 2 for UDP</li>
+      <li><strong>Source_Port</strong>: Origin port (e.g. 22)</li>
+      <li><strong>Destination_Port</strong>: Target port (e.g. 3389)</li>
+      <li><strong>Country_Code</strong>: Numeric code (e.g. 5 for RU)</li>
+    </ul>
+    <p style="margin-top: 0.5rem;">Example: <code>10485760,512,3,1,22,3389,5</code></p>
+  </div>
+</div>
+
+{% if result %}
+  <div class="modal-overlay" id="resultModal">
+    <div class="modal-content">
+      {% if result.error %}
+        <h3>⚠️ Error</h3>
+        <p class="result-anomaly">{{ result.error }}</p>
+      {% else %}
+        <h3> Detection Result</h3>
+        <p><strong>Features:</strong> {{ result.features }}</p>
+        <p>
+          <strong>Prediction:</strong>
+          {% if result.anomaly %}
+            <span class="result-anomaly">⚠️ Anomaly Detected</span>
+          {% else %}
+            <span class="result-normal">✅ Normal</span>
+          {% endif %}
+        </p>
+        <p class="result-severity">Severity: {{ result.severity|upper }}</p>
+      {% endif %}
+      <button class="modal-close" onclick="document.getElementById('resultModal').style.display='none'">Close</button>
+    </div>
+  </div>
+{% endif %}
+
+<script>
+  // Auto-close modal after 10 seconds
+  setTimeout(() => {
+    const modal = document.getElementById('resultModal');
+    if (modal) modal.style.display = 'none';
+  }, 10000);
+
+  // Close modal on ESC key
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      const modal = document.getElementById('resultModal');
+      if (modal) modal.style.display = 'none';
+    }
+  });
+</script>
+{% endblock %}

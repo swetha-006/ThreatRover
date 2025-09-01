@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f5f6fa;
+  }
+
+  .hero-flex {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(105deg, #b39ddb 0%, #5c6bc0 100%);
+    border-radius: 18px;
+    padding: 70px 40px 60px 40px;
+    color: #fff;
+    box-shadow: 0 6px 32px rgba(92, 107, 192, 0.18);
+    margin-bottom: 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-flex::after {
+    content: '';
+    position: absolute;
+    right: -60px;
+    top: -60px;
+    width: 220px;
+    height: 220px;
+    background: radial-gradient(circle, #fff3e0 0%, #b39ddb 80%);
+    opacity: 0.18;
+    border-radius: 50%;
+    z-index: 0;
+  }
+
+  .hero-text {
+    flex: 1;
+    min-width: 280px;
+    padding-right: 30px;
+    z-index: 1;
+  }
+
+  .hero-text h1 {
+    font-size: 2.8rem;
+    font-weight: 800;
+    margin-bottom: 14px;
+    letter-spacing: 1px;
+    text-shadow: 0 2px 8px rgba(92, 107, 192, 0.12);
+  }
+
+  .hero-text p {
+    font-size: 1.18rem;
+    font-style: italic;
+    color: #f0f0f0;
+    margin-bottom: 18px;
+  }
+
+  .hero-cta {
+    flex: 1;
+    min-width: 280px;
+    text-align: center;
+    z-index: 1;
+  }
+
+  .hero-cta a {
+    display: inline-block;
+    margin: 12px 16px;
+    padding: 12px 32px;
+    border-radius: 32px;
+    background-color: #fff;
+    color: #5c6bc0;
+    font-weight: 600;
+    font-size: 1.08rem;
+    text-decoration: none;
+    box-shadow: 0 2px 10px rgba(92, 107, 192, 0.08);
+    transition: all 0.3s cubic-bezier(.25,.8,.25,1);
+    border: none;
+  }
+
+  .hero-cta a:hover {
+    background-color: #d1c4e9;
+    color: #2a0f75;
+    box-shadow: 0 0 18px rgba(179, 157, 219, 0.22);
+    transform: scale(1.06);
+  }
+
+  .feature-strip {
+    display: flex;
+    overflow-x: auto;
+    gap: 28px;
+    padding: 36px 20px 20px 20px;
+    scroll-snap-type: x mandatory;
+    margin-bottom: 40px;
+  }
+
+  .feature-card {
+    flex: 0 0 280px;
+    background-color: #fff;
+    border-radius: 14px;
+    padding: 28px 18px;
+    box-shadow: 0 2px 14px rgba(0,0,0,0.07);
+    scroll-snap-align: start;
+    transition: transform 0.3s cubic-bezier(.25,.8,.25,1);
+    text-align: center;
+    position: relative;
+    border: 1.5px solid #e8eaf6;
+  }
+
+  .feature-card::before {
+    content: '';
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 48px;
+    height: 4px;
+    background: linear-gradient(90deg, #b39ddb 0%, #5c6bc0 100%);
+    border-radius: 2px;
+    opacity: 0.7;
+  }
+
+  .feature-card:hover {
+    transform: translateY(-6px) scale(1.03);
+    box-shadow: 0 6px 24px rgba(179, 157, 219, 0.18);
+    border-color: #b39ddb;
+  }
+
+  .feature-card h5 {
+    color: #5c6bc0;
+    font-weight: 700;
+    margin-bottom: 12px;
+    font-size: 1.15rem;
+  }
+
+  .feature-card p {
+    color: #7c847c;
+    font-size: 1.01rem;
+    margin-bottom: 0;
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .hero-flex {
+      flex-direction: column;
+      padding: 40px 18px;
+    }
+    .hero-text, .hero-cta {
+      padding: 0;
+      min-width: 220px;
+      margin-bottom: 18px;
+    }
+    .feature-strip {
+      gap: 16px;
+      padding: 24px 8px;
+    }
+  }
+</style>
+
+<!-- Hero Section -->
+<div class="hero-flex">
+  <div class="hero-text">
+    <h1>Welcome to Threat Rover</h1>
+    <p>Where intelligence meets interface.<br>Built for analysts, designed for clarity.</p>
+    <ul style="margin-top:18px; color:#fff; font-size:1.05rem; padding-left:18px;">
+      <li>✔️ Fast, intuitive dashboards</li>
+      <li>✔️ ML-powered threat detection</li>
+      <li>✔️ Secure role-based access</li>
+    </ul>
+  </div>
+  <div class="hero-cta">
+    <a href="{% url 'login' %}">Login</a>
+    <a href="{% url 'register' %}">Register</a>
+    <br>
+    <a href="#features" style="background:#5c6bc0;color:#fff;margin-top:18px;">Explore Features ↓</a>
+  </div>
+</div>
+
+<!-- Feature Strip -->
+<div id="features" class="feature-strip">
+  <div class="feature-card">
+    <h5>🔍 Anomaly Detection</h5>
+    <p>Detect threats with precision using ML-powered log analysis.</p>
+  </div>
+  <div class="feature-card">
+    <h5>📜 Timeline Viewer</h5>
+    <p>Visualize forensic events across time and severity.</p>
+  </div>
+  <div class="feature-card">
+    <h5>🧠 Role-Based Dashboards</h5>
+    <p>Tailored insights for admins, analysts, and viewers.</p>
+  </div>
+  <div class="feature-card">
+    <h5>📊 Severity Charts</h5>
+    <p>Color-coded threat levels for instant prioritization.</p>
+  </div>
+  <div class="feature-card">
+    <h5>🛡️ Secure Audit Trails</h5>
+    <p>Track every action for compliance and transparency.</p>
+  </div>
+</div>
+
+{% endblock %}

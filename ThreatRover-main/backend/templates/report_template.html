@@ -1,0 +1,112 @@
+{% extends 'dashboard.html' %}
+
+{% block sidebar_links %}
+<a href="{% url 'viewer_summary' %}">📊 Summary</a>
+<a href="{% url 'timeline_viewer' %}">📜 Timeline</a>
+<a href="{% url 'readonly_reports' %}">📄 Reports</a>
+{% endblock %}
+
+{% block dashboard_content %}
+
+<style>
+  .summary-header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  .summary-header h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #5c6bc0;
+  }
+
+  .summary-table {
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+
+  .summary-table th, .summary-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+  }
+
+  .summary-table th {
+    background-color: #f3f0fa;
+    color: #5c6bc0;
+    font-weight: 600;
+  }
+
+  .summary-table tr:hover {
+    background-color: #f9f9f9;
+  }
+
+  .status-ok {
+    color: #388e3c;
+    font-weight: bold;
+  }
+
+  .status-alert {
+    color: #e53935;
+    font-weight: bold;
+  }
+
+  .status-pending {
+    color: #fb8c00;
+    font-weight: bold;
+  }
+
+  .no-data {
+    text-align: center;
+    font-size: 1rem;
+    color: #999;
+    margin-top: 2rem;
+  }
+</style>
+
+<div class="summary-header">
+  <h2>📊 Forensic Summary</h2>
+  <p>Overview of uploaded logs, anomaly counts, and report status.</p>
+</div>
+
+{% if logs %}
+  <table class="summary-table">
+    <thead>
+      <tr>
+        <th>Filename</th>
+        <th>Uploaded</th>
+        <th>Anomalies</th>
+        <th>Report</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for log in logs %}
+        <tr>
+          <td>{{ log.filename }}</td>
+          <td>{{ log.uploaded_at|date:"Y-m-d H:i" }}</td>
+          <td>
+            {% if log.anomaly_count > 0 %}
+              <span class="status-alert">{{ log.anomaly_count }}</span>
+            {% else %}
+              <span class="status-ok">None</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if log.report_path %}
+              <span class="status-ok">✅ Ready</span>
+            {% else %}
+              <span class="status-pending">⏳ Pending</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <div class="no-data">No logs available for summary.</div>
+{% endif %}
+
+{% endblock %}

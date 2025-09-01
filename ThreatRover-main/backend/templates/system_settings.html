@@ -1,0 +1,109 @@
+{% extends 'dashboard.html' %}
+
+{% block sidebar_links %}
+<a href="{% url 'manage_users' %}">👥 Manage Users</a>
+<a href="{% url 'audit_logs' %}">📜 Audit Logs</a>
+<a href="{% url 'system_settings' %}">⚙️ System Settings</a>
+{% endblock %}
+
+{% block dashboard_content %}
+
+<style>
+  .settings-header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  .settings-header h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #5c6bc0;
+    margin-bottom: 0.5rem;
+  }
+
+  .settings-header p {
+    font-size: 1rem;
+    color: #7c847c;
+  }
+
+  .settings-form {
+    max-width: 500px;
+    margin: 0 auto;
+    background-color: #ffffff;
+    padding: 2rem;
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(92, 107, 192, 0.1);
+  }
+
+  .settings-form label {
+    font-weight: 500;
+    color: #5c6bc0;
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+
+  .settings-form input[type="number"],
+  .settings-form select {
+    width: 100%;
+    padding: 0.6rem 1rem;
+    border-radius: 30px;
+    border: 1px solid #d1c4e9;
+    background-color: #f3f0fa;
+    margin-bottom: 1.2rem;
+    font-size: 0.95rem;
+  }
+
+  .settings-form input[type="checkbox"] {
+    margin-right: 8px;
+    transform: scale(1.2);
+  }
+
+  .settings-form .checkbox-label {
+    display: flex;
+    align-items: center;
+    font-weight: 500;
+    color: #5c6bc0;
+    margin-bottom: 1.2rem;
+  }
+
+  .settings-form button {
+    background: linear-gradient(to right, #5c6bc0, #b39ddb);
+    color: #fff;
+    border: none;
+    padding: 0.6rem 1.4rem;
+    border-radius: 30px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .settings-form button:hover {
+    background: linear-gradient(to right, #b39ddb, #5c6bc0);
+    color: #2a0f75;
+    box-shadow: 0 0 10px rgba(179, 157, 219, 0.3);
+  }
+</style>
+
+<div class="settings-header">
+  <h2>⚙️ System Settings</h2>
+  <p>Configure platform-wide preferences and security policies.</p>
+</div>
+
+<div class="settings-form">
+  <form method="post">
+    {% csrf_token %}
+    <label for="id_alert_threshold">Alert Threshold</label>
+    {{ form.alert_threshold }}
+
+    <div class="checkbox-label">
+      {{ form.enable_notifications }} Enable Notifications
+    </div>
+
+    <label for="id_default_role">Default Role</label>
+    {{ form.default_role }}
+
+    <button type="submit">Save Settings</button>
+  </form>
+</div>
+
+{% endblock %}

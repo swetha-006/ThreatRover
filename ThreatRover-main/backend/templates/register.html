@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+  body {
+    background: linear-gradient(120deg, #ede7f6 0%, #c5cae9 100%);
+    min-height: 100vh;
+  }
+
+  .register-wrapper {
+    max-width: 480px;
+    margin: 60px auto;
+    background-color: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0 6px 32px rgba(92, 107, 192, 0.18);
+    padding: 48px 36px;
+    animation: fadeIn 0.8s ease-in-out;
+    position: relative;
+    z-index: 1;
+  }
+
+  .register-wrapper::before {
+    content: "";
+    position: absolute;
+    top: -30px; left: -30px;
+    width: 80px; height: 80px;
+    background: radial-gradient(circle, #b39ddb 60%, transparent 100%);
+    z-index: 0;
+    opacity: 0.3;
+    border-radius: 50%;
+  }
+
+  .register-wrapper h2 {
+    text-align: center;
+    font-weight: 700;
+    font-size: 2rem;
+    margin-bottom: 32px;
+    color: #5c6bc0;
+    background: linear-gradient(to right, #b39ddb, #5c6bc0);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 1px;
+  }
+
+  .form-group {
+    margin-bottom: 22px;
+    position: relative;
+  }
+
+  .form-control {
+    border-radius: 30px;
+    border: 1px solid #d1c4e9;
+    padding: 12px 20px;
+    font-size: 1rem;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.07);
+    transition: border-color 0.3s ease;
+    background: #f3f0fa;
+  }
+
+  .form-control:focus {
+    border-color: #5c6bc0;
+    box-shadow: 0 0 0 0.2rem rgba(92, 107, 192, 0.18);
+    background: #ede7f6;
+  }
+
+  label {
+    font-weight: 500;
+    color: #5c6bc0;
+    margin-bottom: 8px;
+    display: block;
+    font-size: 0.98rem;
+  }
+
+  .btn-register {
+    background: linear-gradient(90deg, #5c6bc0 60%, #b39ddb 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 30px;
+    padding: 12px;
+    font-weight: 600;
+    font-size: 1.08rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 12px rgba(92, 107, 192, 0.12);
+    margin-top: 10px;
+  }
+
+  .btn-register:hover {
+    background: linear-gradient(90deg, #b39ddb 60%, #5c6bc0 100%);
+    color: #2a0f75;
+    box-shadow: 0 0 16px rgba(179, 157, 219, 0.22);
+    transform: translateY(-2px) scale(1.03);
+  }
+
+  .login-link {
+    display: block;
+    text-align: center;
+    margin-top: 22px;
+    color: #5c6bc0;
+    font-size: 0.98rem;
+    text-decoration: underline;
+    transition: color 0.2s;
+  }
+
+  .login-link:hover {
+    color: #2a0f75;
+  }
+
+  .errorlist {
+    color: #d32f2f;
+    font-size: 0.95rem;
+    margin-bottom: 10px;
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .success-message {
+    background: #e8f5e9;
+    color: #388e3c;
+    border-radius: 12px;
+    padding: 14px 20px;
+    margin-bottom: 18px;
+    text-align: center;
+    font-weight: 500;
+    box-shadow: 0 2px 8px rgba(56, 142, 60, 0.08);
+    animation: fadeIn 0.7s;
+  }
+
+  .info-banner {
+    background: linear-gradient(90deg, #ede7f6 60%, #c5cae9 100%);
+    color: #5c6bc0;
+    border-radius: 12px;
+    padding: 12px 18px;
+    margin-bottom: 18px;
+    text-align: center;
+    font-size: 1rem;
+    font-weight: 500;
+    box-shadow: 0 2px 8px rgba(92, 107, 192, 0.08);
+    animation: fadeIn 0.7s;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+
+<div class="register-wrapper">
+  <h2>Create Your Account</h2>
+  {% if messages %}
+    {% for message in messages %}
+      <div class="success-message">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+  <div class="info-banner">
+    Please fill in your details to register. Password must be at least 8 characters.
+  </div>
+  <form method="post" autocomplete="off">
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="form-group">
+        {{ field.label_tag }}
+        {{ field }}
+        {% if field.errors %}
+          <ul class="errorlist">
+            {% for error in field.errors %}
+              <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-register w-100"> Register</button>
+  </form>
+  <a href="{% url 'login' %}" class="login-link">Already have an account? Log in</a>
+</div>
+
+{% endblock %}

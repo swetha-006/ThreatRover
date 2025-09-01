@@ -1,0 +1,129 @@
+{% extends 'dashboard.html' %}
+{% load static %}
+
+{% block sidebar_links %}
+<a href="{% url 'upload_log' %}">📁 Upload Logs</a>
+<a href="{% url 'anomaly_checker' %}">🔍 Anomaly Detection</a>
+<a href="{% url 'generate_report' %}">📝 Generate Report</a>
+{% endblock %}
+
+{% block dashboard_content %}
+<style>
+  .report-header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  .report-header h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #5c6bc0;
+  }
+
+  .report-form {
+    max-width: 500px;
+    margin: 0 auto;
+    background-color: #ffffff;
+    padding: 2rem;
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(92, 107, 192, 0.1);
+    text-align: center;
+  }
+
+  .report-form select {
+    width: 100%;
+    padding: 0.6rem;
+    border-radius: 12px;
+    border: 1px solid #d1c4e9;
+    background-color: #f3f0fa;
+    margin-bottom: 1.2rem;
+    font-size: 0.95rem;
+  }
+
+  .report-form button {
+    background: linear-gradient(to right, #5c6bc0, #b39ddb);
+    color: #fff;
+    border: none;
+    padding: 0.6rem 1.4rem;
+    border-radius: 30px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .report-form button:hover {
+    background: linear-gradient(to right, #b39ddb, #5c6bc0);
+    color: #2a0f75;
+    box-shadow: 0 0 10px rgba(179, 157, 219, 0.3);
+  }
+
+  .report-summary {
+    text-align: center;
+    margin-top: 2rem;
+    font-size: 1rem;
+    color: #5c6bc0;
+  }
+
+  .btn-download {
+    display: inline-block;
+    margin: 1rem 0.5rem;
+    padding: 0.75rem 1.5rem;
+    background: linear-gradient(to right, #5c6bc0, #b39ddb);
+    color: #fff;
+    border-radius: 30px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+
+  .btn-download:hover {
+    background: linear-gradient(to right, #b39ddb, #5c6bc0);
+    color: #2a0f75;
+    box-shadow: 0 0 12px rgba(179, 157, 219, 0.3);
+  }
+
+  .export-group {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+</style>
+
+<div class="report-header">
+  <h2>📝 Generate PDF Report</h2>
+  <p>Select a log file to generate a branded anomaly report.</p>
+</div>
+
+<div class="report-form">
+  <form method="post">
+    {% csrf_token %}
+    <select name="log_id" required>
+      <option value="">-- Select Log File --</option>
+      {% for log in logs %}
+        <option value="{{ log.id }}">
+          {{ log.file.name|cut:"logs/" }} — {{ log.uploaded_at|date:"M d, Y H:i" }} — {{ log.anomaly_count }} anomalies
+        </option>
+      {% empty %}
+        <option disabled>No logs available</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Generate Report</button>
+  </form>
+</div>
+
+{% if report_generated and selected_log %}
+  <div class="report-summary">
+    <p>✅ Report generated for <strong>{{ selected_log.file.name|cut:"logs/" }}</strong></p>
+    <div class="export-group">
+      {% if selected_log.report_file %}
+        <a href="{{ selected_log.report_file.url }}" download class="btn-download">📄 Download PDF</a>
+      {% endif %}
+      <a href="{% url 'export_anomalies_csv' selected_log.id %}" class="btn-download">📤 Export CSV</a>
+      <a href="{% url 'export_anomalies_json' selected_log.id %}" class="btn-download">🧾 Export JSON</a>
+      <a href="{% url 'export_anomalies_pdf' selected_log.id %}" class="btn-download">📄 Export PDF (Live)</a>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}
